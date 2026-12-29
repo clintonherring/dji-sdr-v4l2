@@ -1,0 +1,29 @@
+#!/bin/sh
+# Bind streaming interface 1 of a DJI SDR in camera mode to dji_sdr_v4l2.
+# This kernel has no USB interface driver_override attribute, so udev calls
+# this helper after the interface appears.
+set -eu
+
+iface="${1:-}"
+[ -n "$iface" ] || exit 0
+sys="/sys/bus/usb/devices/$iface"
+[ -d "$sys" ] || exit 0
+[ "$(cat "$sys/bInterfaceNumber")" = "01" ] || exit 0
+
+modprobe dji_sdr_v4l2
+
+current=none
+if [ -L "$sys/driver" ]; then
+	current=$(basename "$(readlink "$sys/driver")")
+fi
+
+# A userspace reader already owns the interface. Leave it alone.
+if [ "$current" = "usbfs" ] || [ "$current" = "dji_sdr_v4l2" ]; then
+	exit 0
+fi
+
+if [ "$current" = "uvcvideo" ]; then
+	echo -n "$iface" > /sys/bus/usb/drivers/uvcvideo/unbind
+fi
+
+echo -n "$iface" > /sys/bus/usb/drivers/dji_sdr_v4l2/bind

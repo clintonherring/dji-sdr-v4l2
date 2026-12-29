@@ -1,0 +1,4 @@
+# This kernel has no interface driver_override. Bind streaming interface 1
+# after it appears. The helper leaves a userspace claim (usbfs) alone.
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTRS{idVendor}=="2ca3", ATTRS{idProduct}=="0021", ATTR{bInterfaceNumber}=="01", RUN+="/usr/local/sbin/dji-sdr-bind %k"
+KERNEL=="video*", SUBSYSTEM=="video4linux", ATTRS{idVendor}=="2ca3", ATTRS{idProduct}=="0021", MODE="0660", GROUP="video"
